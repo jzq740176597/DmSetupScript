@@ -20,7 +20,7 @@
 #define AppName        "数医服务程序"
 #define AppNameEn      "DM Server Suite"
 #ifndef AppVersion
-  #define AppVersion   "1.3.1"
+  #define AppVersion   "1.3.2"
 #endif
 #define Publisher      "数医科技"
 
@@ -58,6 +58,10 @@
 ;jzq
 #define ExeRelPoseSrv  DirSlave     + "/dmRelativePoseServer.exe"
 #define ExeRelPoseView DirSlave     + "/dmRelativePoseViewer.exe"
+#define ExeAbsEncoderSrv      "dmAbsEncoderServer.exe"
+#define ExeAbsEncoderView     "dmAbsEncoderViewer.exe"
+#define ExeEndoGyroSrv       "dmEndoGyroServer.exe"
+#define ExeEndoGyroView      "dmEndoGyroViewer.exe"
 
 [Setup]
 AppId={{3F7A9C41-5E82-4B06-A1D3-9C4E7B205F68}
@@ -244,7 +248,7 @@ end;
   mean a previously-installed copy is not currently running. }
 function GuardedProcesses: TArrayOfString;
 begin
-  SetArrayLength(Result, 10);
+  SetArrayLength(Result, 14);
   Result[0] := 'dmServerHub.exe';
   Result[1] := 'dmPhysicsServer-fracture.exe';
   Result[2] := 'Physics-r.exe';
@@ -256,6 +260,10 @@ begin
   //
   Result[8] := 'dmRelativePoseServer.exe';
   Result[9] := 'dmRelativePoseViewer.exe';
+  Result[10] := '{#ExeAbsEncoderSrv}';
+  Result[11] := '{#ExeAbsEncoderView}';
+  Result[12] := '{#ExeEndoGyroSrv}';
+  Result[13] := '{#ExeEndoGyroView}';
 end;
 
 { Query WMI for a running image name. Returns False on any COM failure so a
@@ -457,6 +465,18 @@ begin
     D + '/{#ExeSlaveView}',
     '', '');
 
+  AddServer('AbsEncoder',
+    D + '/{#ExeAbsEncoderSrv}',
+    '',
+    D + '/{#ExeAbsEncoderView}',
+    '', '');
+
+  AddServer('EndoGyro',
+    D + '/{#ExeEndoGyroSrv}',
+    '',
+    D + '/{#ExeEndoGyroView}',
+    '', '');
+
   Add('1\ServerInfos\size=' + IntToStr(SrvIdx - 1));
   Add('size=1');
   Add('');
@@ -527,6 +547,10 @@ begin
   Probe('{#ExeOmmo}');
   Probe('{#ExeSlaveSrv}');
   Probe('{#ExeSlaveView}');
+  Probe('{#ExeAbsEncoderSrv}');
+  Probe('{#ExeAbsEncoderView}');
+  Probe('{#ExeEndoGyroSrv}');
+  Probe('{#ExeEndoGyroView}');
 
   if VerifyMissing <> '' then
     MsgBox('安装完成，但以下文件未找到：' + #13#10 + #13#10 + VerifyMissing + #13#10 +
